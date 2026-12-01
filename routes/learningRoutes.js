@@ -34,7 +34,9 @@ function catalogKey(value) {
 }
 
 function render(res, view, locals) {
-  res.render('learning/layout', { view, duration, loginUrl, registerUrl, courseUrl, lessonUrl, quizNames, quizQuestions, ...locals });
+  res.render('learning/layout', {
+    view, duration, loginUrl, registerUrl, courseUrl, lessonUrl, courseCoverUrl: courses.coverUrl, quizNames, quizQuestions, ...locals
+  });
 }
 
 function renderQuiz(res, kind, quizForm, answers = {}, error = null) {
@@ -149,7 +151,7 @@ router.post('/login', async (req, res) => {
 router.get('/register', async (req, res) => {
   if (req.session.learningLearner) return res.redirect('/learning');
   const returnTo = memberReturnTo(req.query.returnTo);
-  render(res, 'register', { title: 'สมัครบัญชีผู้เรียน', form: {}, error: null, returnTo, cooperatives: await accounts.listCooperatives() });
+  render(res, 'register', { title: 'สมัครบัญชีผู้เรียน', form: {}, error: null, returnTo, affiliations: await accounts.listAffiliations() });
 });
 
 router.post('/register', async (req, res) => {
@@ -162,13 +164,13 @@ router.post('/register', async (req, res) => {
   } catch (error) {
     if (!(error instanceof learning.LearningError)) throw error;
     const form = {};
-    for (const key of ['fullname', 'username', 'cooperativeId', 'memberNumber']) {
+    for (const key of ['fullname', 'username', 'cooperativeId']) {
       if (typeof req.body?.[key] === 'string') form[key] = req.body[key].slice(0, 150);
     }
     res.status(error.status);
     render(res, 'register', {
       title: 'สมัครบัญชีผู้เรียน', form, returnTo,
-      error: error.message, cooperatives: await accounts.listCooperatives()
+      error: error.message, affiliations: await accounts.listAffiliations()
     });
   }
 });

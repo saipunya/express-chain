@@ -18,7 +18,7 @@
       <% course.lessons.forEach((lesson, index) => { %>
         <li>
           <strong>บทที่ <%= index + 1 %> <%= lesson.title %></strong>
-          <small><%= duration(lesson.requiredSeconds * 1000) %> นาที</small>
+          <small><%= lesson.videoId ? 'วิดีโอ' : 'บทอ่าน' %> · <%= duration(lesson.requiredSeconds * 1000) %> นาที</small>
         </li>
       <% }) %>
       <li><strong><%= quizNames.post %></strong><small><%= quizQuestions(course, 'post').length %> ข้อ</small></li>

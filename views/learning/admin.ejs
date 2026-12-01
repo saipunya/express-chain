@@ -1,5 +1,5 @@
 <h1><%= title %></h1>
-<p class="learning-intro">เผยแพร่บทเรียน YouTube และตรวจสอบบัญชีสมาชิกสหกรณ์</p>
+<p class="learning-intro">เผยแพร่รายวิชาและตรวจสอบบัญชีผู้เรียน</p>
 
 <section class="learning-panel learning-admin-section" aria-labelledby="managed-courses">
   <div class="learning-section-title">
@@ -28,13 +28,13 @@
   <% if (!pending.length) { %>
     <p class="learning-muted">ไม่มีใบสมัครรอตรวจสอบ</p>
   <% } else { %>
-    <p>ตรวจชื่อและเลขสมาชิกกับสหกรณ์ที่ระบุก่อนอนุมัติ</p>
+    <p>ตรวจชื่อและสังกัดของผู้สมัครก่อนอนุมัติ</p>
     <ul class="learning-steps learning-management-list">
       <% pending.forEach((application) => { %>
         <li>
           <div>
             <strong><%= application.full_name %></strong>
-            <small><%= application.cooperative_name %> · เลขสมาชิก <%= application.member_number %></small>
+            <small><%= application.cooperative_name %></small>
             <small>ชื่อผู้ใช้ <%= application.username %></small>
           </div>
           <form class="learning-inline-actions" method="post" action="/learning/admin/members/<%= application.id %>/review">

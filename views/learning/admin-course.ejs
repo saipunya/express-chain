@@ -17,13 +17,21 @@
         <small>หากเว้นว่าง รายวิชาจะอยู่ในหมวดหมู่ทั่วไป</small>
       </label>
       <label>คำอธิบาย<textarea name="description" rows="3" maxlength="2000"><%= form.description %></textarea></label>
+      <label class="learning-short-field">ภาพปกหน้าแคตตาล็อก
+        <select name="cover">
+          <option value="">ไม่ใช้ภาพปก</option>
+          <% Object.entries(courseCovers).forEach(([value, label]) => { %>
+            <option value="<%= value %>" <%= form.cover === value ? 'selected' : '' %>><%= label %></option>
+          <% }) %>
+        </select>
+      </label>
       <label class="learning-short-field">เกณฑ์ผ่านหลังเรียน (%)<input type="number" name="passPercent" min="1" max="100" value="<%= form.passPercent %>" required></label>
     </div>
   </section>
 
   <section class="learning-panel" data-editor-section aria-labelledby="edit-lessons">
-    <h2 id="edit-lessons">บทเรียน YouTube</h2>
-    <p>ใช้คลิปที่เปิดให้ฝังในเว็บไซต์ และตั้งเวลาเรียนขั้นต่ำให้เหมาะกับความยาวคลิป</p>
+    <h2 id="edit-lessons">บทเรียน</h2>
+    <p>เพิ่มบทอ่านหรือคลิป YouTube ที่เปิดให้ฝังในเว็บไซต์ แล้วตั้งเวลาเรียนขั้นต่ำให้เหมาะกับเนื้อหา</p>
     <div data-editor-items>
       <% const lessonRows = form.lessons.length ? form.lessons : [{}]; %>
       <% lessonRows.forEach((row, index) => { %><%- include('admin-lesson', { row, index }) %><% }) %>

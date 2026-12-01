@@ -16,7 +16,7 @@
     <% } %>
     <% (lesson.sections || []).forEach(([heading, text]) => { %>
       <section>
-        <h2><%= heading %></h2>
+        <% if (heading) { %><h2><%= heading %></h2><% } %>
         <p><%= text %></p>
       </section>
     <% }) %>

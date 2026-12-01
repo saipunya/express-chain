@@ -8,7 +8,10 @@
       <% if (!user) { %><a class="learning-hero-register" href="<%= registerUrl %>">สมัครบัญชีผู้เรียน</a><% } %>
     </div>
   </div>
-  <img src="/images/coopchain-chaiyaphum-hero.webp" alt="" width="1600" height="901">
+  <img src="/images/coopchain-learning-hero.webp"
+    srcset="/images/coopchain-learning-hero-640.webp 640w, /images/coopchain-learning-hero.webp 1280w"
+    sizes="(max-width: 36rem) calc(100vw - 2rem), (min-width: 72rem) 33rem, 47vw"
+    alt="สมาชิกสหกรณ์สองคนเรียนรู้ร่วมกันผ่านแท็บเล็ต" width="1280" height="854" fetchpriority="high">
 </section>
 
 <section class="learning-catalog" aria-labelledby="courses">

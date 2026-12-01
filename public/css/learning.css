@@ -151,7 +151,7 @@
 
 @media (max-width: 36rem) {
   .learning-hero { grid-template-columns: 1fr; }
-  .learning-hero img { height: 9rem; }
+  .learning-hero img { height: auto; aspect-ratio: 2 / 1; object-position: center 40%; }
   .learning-course-card { align-items: flex-start; flex-direction: column; }
   .learning-account { display: none; }
   .learning-nav { min-height: 4rem; }

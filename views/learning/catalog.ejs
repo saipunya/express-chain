@@ -3,24 +3,47 @@
     <p class="learning-office">สำนักงานสหกรณ์จังหวัดชัยภูมิ</p>
     <h1>ระบบเรียนรู้ออนไลน์</h1>
     <p>สำหรับสมาชิกสหกรณ์ในจังหวัดชัยภูมิ เรียนผ่านคลิป YouTube และรับใบรับรองเมื่อผ่านรายวิชา</p>
-    <% if (!user) { %>
-      <a class="learning-button learning-button-light" href="<%= loginUrl %>">เข้าสู่ระบบเพื่อเรียน</a>
-      <a class="learning-hero-register" href="<%= registerUrl %>">สมัครบัญชีผู้เรียน</a>
-    <% } else { %>
-      <a class="learning-button learning-button-light" href="#courses">ดูหลักสูตร</a>
-    <% } %>
+    <div class="learning-inline-actions">
+      <a class="learning-button learning-button-light" href="#courses">สำรวจรายวิชา</a>
+      <% if (!user) { %><a class="learning-hero-register" href="<%= registerUrl %>">สมัครบัญชีผู้เรียน</a><% } %>
+    </div>
   </div>
   <img src="/images/coopchain-chaiyaphum-hero.webp" alt="" width="1600" height="901">
 </section>
 
 <section class="learning-catalog" aria-labelledby="courses">
-  <h2 id="courses">หลักสูตรที่เปิดเรียน</h2>
-  <% if (!catalog.length) { %><p class="learning-panel learning-muted">ยังไม่มีรายวิชาที่เปิดเรียน</p><% } %>
-  <% catalog.forEach(({ course, progress, accessible }) => { %>
+  <h2 id="courses">รายวิชาที่เปิดเรียน</h2>
+  <% if (categoryOptions.length || search) { %>
+    <form class="learning-form learning-catalog-filter" method="get" action="/learning#courses" role="search" aria-label="ค้นหารายวิชา">
+      <label>คำค้น
+        <input type="search" name="q" value="<%= search %>" maxlength="150" placeholder="ชื่อหรือคำอธิบายรายวิชา">
+      </label>
+      <label>หมวดหมู่
+        <select name="category">
+          <option value="">ทุกหมวดหมู่</option>
+          <% categoryOptions.forEach(([key, label]) => { %>
+            <option value="<%= label %>" <%= selectedCategory === key ? 'selected' : '' %>><%= label %></option>
+          <% }) %>
+        </select>
+      </label>
+      <button type="submit" class="learning-button">ค้นหา</button>
+    </form>
+  <% } %>
+  <% if (search || selectedCategory) { %>
+    <div class="learning-catalog-matches">
+      <span><%= catalog.length ? `พบ ${catalog.length} รายวิชา` : 'ไม่พบรายวิชาที่ตรงกับการค้นหา' %></span>
+      <a href="/learning#courses">ล้างการค้นหา</a>
+    </div>
+  <% } else if (!catalog.length) { %>
+    <p class="learning-panel learning-muted">ยังไม่มีรายวิชาที่เปิดเรียน</p>
+  <% } %>
+  <% catalog.forEach(({ course, progress }) => { %>
+    <% const actionLabel = progress.enrollment?.certificate_code ? 'ดูผลการเรียน' : progress.enrollment ? 'เรียนต่อ' : 'ดูรายละเอียด'; %>
     <article class="learning-course-card">
       <div>
+        <span class="learning-category"><%= course.category %></span>
         <h3><%= course.title %></h3>
-        <p><%= course.description %></p>
+        <% if (course.description) { %><p><%= course.description %></p><% } %>
         <div class="learning-course-meta">
           <span><%= course.lessons.length %> บทเรียน</span>
           <span>เวลาเรียนขั้นต่ำ <%= duration(progress.totalSeconds * 1000) %> นาที</span>
@@ -29,13 +52,11 @@
       </div>
       <div class="learning-card-action">
         <% if (progress.enrollment?.certificate_code) { %>
-          <span class="learning-badge">ผ่านหลักสูตร</span>
+          <span class="learning-badge">ผ่านรายวิชา</span>
         <% } else if (progress.enrollment) { %>
           <span class="learning-muted">เรียนครบ <%= progress.lessons.filter((lesson) => lesson.complete).length %>/<%= course.lessons.length %> บท</span>
         <% } %>
-        <% if (accessible) { %>
-          <a class="learning-button" href="<%= courseUrl(course) %>"><%= progress.enrollment?.certificate_code ? 'ดูผลการเรียน' : progress.enrollment ? 'เรียนต่อ' : 'ดูหลักสูตร' %></a>
-        <% } %>
+        <a class="learning-button learning-button-outline" href="<%= courseUrl(course) %>" aria-label="<%= `${actionLabel} ${course.title}` %>"><%= actionLabel %></a>
       </div>
     </article>
   <% }) %>

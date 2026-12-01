@@ -10,5 +10,5 @@
     <label>รหัสผ่าน<input type="password" name="password" autocomplete="current-password" required></label>
     <button type="submit" class="learning-button">เข้าสู่ระบบ</button>
   </form>
-  <a class="learning-row-link" href="<%= registerUrl %>">สมัครบัญชีผู้เรียน</a>
+  <a class="learning-row-link" href="<%= registerUrl %>?returnTo=<%= encodeURIComponent(returnTo) %>">สมัครบัญชีผู้เรียน</a>
 </section>

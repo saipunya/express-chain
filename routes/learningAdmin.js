@@ -16,6 +16,7 @@ module.exports = function learningAdmin(render) {
     }
     res.locals.adminAccount = user;
     res.locals.maxCourseItems = MAX_ITEMS;
+    res.locals.maxCategoryLength = courses.MAX_CATEGORY_LENGTH;
     res.locals.quizExcelType = quizImport.CONTENT_TYPE;
     next();
   });

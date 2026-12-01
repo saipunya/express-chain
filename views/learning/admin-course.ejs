@@ -12,6 +12,10 @@
     <h2 id="edit-details">รายละเอียดรายวิชา</h2>
     <div class="learning-form">
       <label>ชื่อรายวิชา<input name="title" value="<%= form.title %>" maxlength="150" required></label>
+      <label class="learning-short-field">หมวดหมู่
+        <input name="category" value="<%= form.category %>" maxlength="<%= maxCategoryLength %>">
+        <small>หากเว้นว่าง รายวิชาจะอยู่ในหมวดหมู่ทั่วไป</small>
+      </label>
       <label>คำอธิบาย<textarea name="description" rows="3" maxlength="2000"><%= form.description %></textarea></label>
       <label class="learning-short-field">เกณฑ์ผ่านหลังเรียน (%)<input type="number" name="passPercent" min="1" max="100" value="<%= form.passPercent %>" required></label>
     </div>

@@ -1,4 +1,4 @@
-<a class="learning-back" href="/learning">กลับไปยังหลักสูตรทั้งหมด</a>
+<a class="learning-back" href="/learning#courses">กลับไปยังรายวิชาทั้งหมด</a>
 <h1><%= course.title %></h1>
 <p class="learning-intro"><%= course.description %></p>
 
@@ -13,10 +13,8 @@
         </div>
         <% if (progress.pre) { %>
           <span class="learning-badge">ทำแล้ว</span>
-        <% } else if (progress.enrollment) { %>
-          <a class="learning-row-link" href="<%= courseUrl(course) %>/quizzes/pre">เริ่มทำแบบทดสอบ</a>
         <% } else { %>
-          <span class="learning-muted">รอลงทะเบียน</span>
+          <a class="learning-row-link" href="<%= courseUrl(course) %>/quizzes/pre">เริ่มทำแบบทดสอบ</a>
         <% } %>
       </li>
       <% progress.lessons.forEach((lesson, index) => { %>
@@ -39,7 +37,7 @@
           <strong><%= quizNames.post %></strong>
           <small><%= quizQuestions(course, 'post').length %> ข้อ · เกณฑ์ผ่าน <%= course.passPercent %>%</small>
         </div>
-        <% if (progress.enrollment?.certificate_code) { %>
+        <% if (progress.enrollment.certificate_code) { %>
           <span class="learning-badge">ผ่านเกณฑ์</span>
         <% } else if (progress.pre && !progress.nextLesson) { %>
           <a class="learning-row-link" href="<%= courseUrl(course) %>/quizzes/post"><%= progress.post ? 'ทำแบบทดสอบอีกครั้ง' : 'เริ่มทำแบบทดสอบ' %></a>
@@ -52,29 +50,21 @@
 
   <section class="learning-panel learning-results" aria-labelledby="results">
     <h2 id="results">ผลการเรียนของฉัน</h2>
-    <% if (!progress.enrollment) { %>
-      <p>ลงทะเบียนเพื่อทำแบบทดสอบก่อนเรียนและเริ่มบันทึกความคืบหน้า</p>
-      <form method="post" action="<%= courseUrl(course) %>/enroll">
-        <input type="hidden" name="token" value="<%= token %>">
-        <button class="learning-button" type="submit">ลงทะเบียนเรียน</button>
-      </form>
+    <dl>
+      <div>
+        <dt>เวลาเรียนสะสม</dt>
+        <dd><%= duration(progress.elapsedMs) %> / <%= duration(progress.totalSeconds * 1000) %> นาที</dd>
+      </div>
+      <div><dt>คะแนนก่อนเรียน</dt><dd><%= progress.pre ? `${progress.pre.score}/${progress.pre.total}` : 'ยังไม่ได้ทำ' %></dd></div>
+      <div><dt>คะแนนหลังเรียนล่าสุด</dt><dd><%= progress.post ? `${progress.post.score}/${progress.post.total}` : 'ยังไม่ได้ทำ' %></dd></div>
+    </dl>
+    <% if (progress.enrollment.certificate_code) { %>
+      <p class="learning-badge">ผ่านรายวิชาแล้ว</p>
+      <a class="learning-button" href="<%= courseUrl(course) %>/certificate">ดาวน์โหลดใบรับรอง PDF</a>
+    <% } else if (progress.post) { %>
+      <p class="learning-feedback" role="status">คะแนนยังไม่ถึงเกณฑ์ <%= course.passPercent %>% คุณสามารถทบทวนบทเรียนแล้วทำแบบทดสอบอีกครั้งได้</p>
     <% } else { %>
-      <dl>
-        <div>
-          <dt>เวลาเรียนสะสม</dt>
-          <dd><%= duration(progress.elapsedMs) %> / <%= duration(progress.totalSeconds * 1000) %> นาที</dd>
-        </div>
-        <div><dt>คะแนนก่อนเรียน</dt><dd><%= progress.pre ? `${progress.pre.score}/${progress.pre.total}` : 'ยังไม่ได้ทำ' %></dd></div>
-        <div><dt>คะแนนหลังเรียนล่าสุด</dt><dd><%= progress.post ? `${progress.post.score}/${progress.post.total}` : 'ยังไม่ได้ทำ' %></dd></div>
-      </dl>
-      <% if (progress.enrollment.certificate_code) { %>
-        <p class="learning-badge">ผ่านหลักสูตรแล้ว</p>
-        <a class="learning-button" href="<%= courseUrl(course) %>/certificate">ดาวน์โหลดใบรับรอง PDF</a>
-      <% } else if (progress.post) { %>
-        <p class="learning-feedback" role="status">คะแนนยังไม่ถึงเกณฑ์ <%= course.passPercent %>% คุณสามารถทบทวนบทเรียนแล้วทำแบบทดสอบอีกครั้งได้</p>
-      <% } else { %>
-        <p class="learning-muted">ดาวน์โหลดใบรับรองได้เมื่อผ่านแบบทดสอบหลังเรียน</p>
-      <% } %>
+      <p class="learning-muted">ดาวน์โหลดใบรับรองได้เมื่อผ่านแบบทดสอบหลังเรียน</p>
     <% } %>
   </section>
 </div>

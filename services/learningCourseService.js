@@ -5,6 +5,7 @@ const { MAX_ITEMS, isValidQuestion } = require('../utils/learningQuestions');
 
 const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;
 const youtubeHosts = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']);
+const MAX_CATEGORY_LENGTH = 60;
 
 function youtubeId(input) {
   if (typeof input !== 'string' || input.length > 2000) return null;
@@ -31,7 +32,7 @@ const items = (value) => value && typeof value === 'object' ? Object.values(valu
 
 function formValues(body) {
   return {
-    title: trim(body.title), description: trim(body.description), passPercent: trim(body.passPercent),
+    title: trim(body.title), description: trim(body.description), category: trim(body.category), passPercent: trim(body.passPercent),
     lessons: items(body.lessons).slice(0, MAX_ITEMS + 1).map((row) => ({
       title: trim(row?.title), videoUrl: trim(row?.videoUrl), requiredSeconds: trim(row?.requiredSeconds)
     })),
@@ -49,7 +50,7 @@ function toForm(course, requestedSource) {
   const canChooseSource = !course.questions && previousPre.length && previousPost.length
     && JSON.stringify(previousPre) !== JSON.stringify(previousPost);
   return {
-    title: course.title, description: course.description, passPercent: String(course.passPercent),
+    title: course.title, description: course.description, category: course.category ?? '', passPercent: String(course.passPercent),
     lessons: course.lessons.map((lesson) => ({ ...lesson, videoUrl: videoUrl(lesson.videoId) })),
     questions: questions.map((question) => ({ ...question, correct: String(question.correct) })),
     previousQuizSource: canChooseSource ? source : null
@@ -59,6 +60,9 @@ function toForm(course, requestedSource) {
 function validate(form, publish) {
   if (!form.title || form.title.length > 150 || form.description.length > 2000) {
     throw new LearningError(400, 'กรุณากรอกชื่อรายวิชาและตรวจความยาวของชื่อและคำอธิบาย');
+  }
+  if (form.category.length > MAX_CATEGORY_LENGTH) {
+    throw new LearningError(400, `ชื่อหมวดหมู่ต้องไม่เกิน ${MAX_CATEGORY_LENGTH} ตัวอักษร`);
   }
   if (!/^(?:[1-9]\d?|100)$/.test(form.passPercent)) throw new LearningError(400, 'เกณฑ์ผ่านต้องเป็นจำนวนเต็มระหว่าง 1 ถึง 100');
   const lessonRows = form.lessons.filter((row) => row.title || row.videoUrl);
@@ -83,7 +87,10 @@ function validate(form, publish) {
   if (publish && (!lessons.length || !questions.length)) {
     throw new LearningError(400, 'ก่อนเผยแพร่ให้เพิ่มอย่างน้อย 1 บทเรียน และ 1 คำถามในชุดข้อสอบ');
   }
-  return { title: form.title, description: form.description, passPercent: Number(form.passPercent), lessons, questions };
+  return {
+    title: form.title, description: form.description, category: form.category,
+    passPercent: Number(form.passPercent), lessons, questions
+  };
 }
 
 async function listPublished(learnerId, courseId = null) {
@@ -92,7 +99,10 @@ async function listPublished(learnerId, courseId = null) {
     LEFT JOIN learning_enrollments e ON e.course_id = c.id AND e.learner_id = ?
     JOIN learning_course_versions v ON v.course_id = c.id AND v.revision = COALESCE(e.course_revision, c.published_revision)
     ${courseId ? 'WHERE c.id = ?' : ''} ORDER BY c.updated_at DESC, c.id`, courseId ? [learnerId, courseId] : [learnerId]);
-  return rows.map((row) => ({ ...parseJson(row.content), id: row.id, revision: row.revision }));
+  return rows.map((row) => {
+    const course = parseJson(row.content);
+    return { ...course, category: course.category || 'ทั่วไป', id: row.id, revision: row.revision };
+  });
 }
 
 async function listDrafts() {
@@ -138,4 +148,4 @@ async function save(id, expectedRevision, form, intent) {
   }
 }
 
-module.exports = { formValues, toForm, youtubeId, listPublished, listDrafts, getDraft, save };
+module.exports = { MAX_CATEGORY_LENGTH, formValues, toForm, youtubeId, listPublished, listDrafts, getDraft, save };

@@ -2,6 +2,7 @@
 const courses = [{
   id: 'cooperative-basics',
   title: 'พื้นฐานการสหกรณ์',
+  category: 'ความรู้พื้นฐานสหกรณ์',
   description: 'เข้าใจหลักสหกรณ์ บทบาทของสมาชิก และการกำกับดูแลที่โปร่งใส ผ่านตัวอย่างจากงานสหกรณ์ใกล้ตัว',
   passPercent: 80,
   lessons: [

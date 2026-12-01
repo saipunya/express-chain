@@ -5,6 +5,7 @@
   <% if (!cooperatives.length) { %><p class="learning-feedback">ยังไม่มีรายชื่อสหกรณ์ให้เลือก กรุณาติดต่อสำนักงานสหกรณ์จังหวัดชัยภูมิ</p><% } %>
   <form method="post" action="<%= registerUrl %>" class="learning-form">
     <input type="hidden" name="token" value="<%= token %>">
+    <input type="hidden" name="returnTo" value="<%= returnTo %>">
     <label>ชื่อและนามสกุล<input name="fullname" autocomplete="name" maxlength="150" value="<%= form.fullname || '' %>" required></label>
     <label>สหกรณ์ของคุณ
       <select name="cooperativeId" required>
@@ -21,5 +22,5 @@
     <label>ยืนยันรหัสผ่าน<input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" maxlength="72" required></label>
     <button type="submit" class="learning-button" <%= cooperatives.length ? '' : 'disabled' %>>ส่งใบสมัคร</button>
   </form>
-  <a class="learning-row-link" href="<%= loginUrl %>">มีบัญชีแล้ว เข้าสู่ระบบ</a>
+  <a class="learning-row-link" href="<%= loginUrl %>?returnTo=<%= encodeURIComponent(returnTo) %>">มีบัญชีแล้ว เข้าสู่ระบบ</a>
 </section>

@@ -1,0 +1,40 @@
+<a class="learning-back" href="/learning#courses">กลับไปยังรายวิชาทั้งหมด</a>
+<section class="learning-overview-header" aria-labelledby="overview-title">
+  <span class="learning-category"><%= course.category %></span>
+  <h1 id="overview-title"><%= course.title %></h1>
+  <% if (course.description) { %><p class="learning-intro"><%= course.description %></p><% } %>
+  <dl class="learning-overview-facts">
+    <div><dt>จำนวนบทเรียน</dt><dd><%= course.lessons.length %> บท</dd></div>
+    <div><dt>เวลาเรียนขั้นต่ำ</dt><dd><%= duration(progress.totalSeconds * 1000) %> นาที</dd></div>
+    <div><dt>เกณฑ์ผ่าน</dt><dd><%= course.passPercent %>%</dd></div>
+  </dl>
+</section>
+
+<div class="learning-course-grid learning-overview-grid">
+  <section class="learning-panel" aria-labelledby="course-outline">
+    <h2 id="course-outline">สารบัญรายวิชา</h2>
+    <ol class="learning-steps">
+      <li><strong><%= quizNames.pre %></strong><small><%= quizQuestions(course, 'pre').length %> ข้อ</small></li>
+      <% course.lessons.forEach((lesson, index) => { %>
+        <li>
+          <strong>บทที่ <%= index + 1 %> <%= lesson.title %></strong>
+          <small><%= duration(lesson.requiredSeconds * 1000) %> นาที</small>
+        </li>
+      <% }) %>
+      <li><strong><%= quizNames.post %></strong><small><%= quizQuestions(course, 'post').length %> ข้อ</small></li>
+    </ol>
+  </section>
+  <section class="learning-panel learning-results learning-enrollment-panel" aria-labelledby="course-enrollment">
+    <h2 id="course-enrollment">ลงทะเบียนเรียน</h2>
+    <p>ทำแบบทดสอบก่อนเรียน เรียนตามลำดับ และรับใบรับรอง PDF เมื่อสอบหลังเรียนผ่าน</p>
+    <% if (user) { %>
+      <form method="post" action="<%= courseUrl(course) %>/enroll">
+        <input type="hidden" name="token" value="<%= token %>">
+        <button class="learning-button" type="submit">ลงทะเบียนเรียน</button>
+      </form>
+    <% } else { %>
+      <a class="learning-button" href="<%= loginUrl + returnQuery %>">เข้าสู่ระบบเพื่อลงทะเบียน</a>
+      <a class="learning-row-link" href="<%= registerUrl + returnQuery %>">สมัครบัญชีผู้เรียน</a>
+    <% } %>
+  </section>
+</div>

@@ -25,6 +25,14 @@ function duration(milliseconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+function catalogText(value, maxLength) {
+  return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
+}
+
+function catalogKey(value) {
+  return value.normalize('NFC').toLocaleLowerCase('th');
+}
+
 function render(res, view, locals) {
   res.render('learning/layout', { view, duration, loginUrl, registerUrl, courseUrl, lessonUrl, quizNames, quizQuestions, ...locals });
 }
@@ -92,16 +100,27 @@ router.use(noCache, (req, res, next) => {
 
 router.get('/', async (req, res) => {
   const learner = req.session.learningLearner;
+  const coopchainUser = req.session.user;
   const published = await courses.listPublished(learner?.id ?? null);
-  const catalog = [];
-  for (const course of published) {
-    catalog.push({ course, progress: await learning.getProgress(learner, course), accessible: Boolean(learner) });
-  }
-  if (req.session.user?.id) {
-    const progress = await learning.getProgress(req.session.user, legacyCourse);
-    if (progress.enrollment) catalog.push({ course: legacyCourse, progress, accessible: true });
-  }
-  render(res, 'catalog', { title: 'ระบบเรียนรู้ออนไลน์', catalog });
+  const legacyProgress = coopchainUser?.id && await learning.getProgress(coopchainUser, legacyCourse);
+  if (legacyProgress?.enrollment) published.push(legacyCourse);
+
+  const categories = new Map(published.map(({ category }) => [catalogKey(category), category]));
+  const categoryOptions = [...categories.entries()].sort((a, b) => a[1].localeCompare(b[1], 'th'));
+  const search = catalogText(req.query.q, 150);
+  const requestedCategory = catalogKey(catalogText(req.query.category, courses.MAX_CATEGORY_LENGTH));
+  const selectedCategory = categories.has(requestedCategory) ? requestedCategory : '';
+  const searchTerms = catalogKey(search).split(/\s+/).filter(Boolean);
+  const matchingCourses = published.filter((course) => {
+    if (selectedCategory && catalogKey(course.category) !== selectedCategory) return false;
+    const searchable = catalogKey(`${course.title} ${course.description} ${course.category}`);
+    return searchTerms.every((term) => searchable.includes(term));
+  });
+  const catalog = await Promise.all(matchingCourses.map(async (course) => ({
+    course,
+    progress: course === legacyCourse ? legacyProgress : await learning.getProgress(learner, course)
+  })));
+  render(res, 'catalog', { title: 'ระบบเรียนรู้ออนไลน์', catalog, categoryOptions, selectedCategory, search });
 });
 
 router.get('/login', (req, res) => {
@@ -129,15 +148,17 @@ router.post('/login', async (req, res) => {
 
 router.get('/register', async (req, res) => {
   if (req.session.learningLearner) return res.redirect('/learning');
-  render(res, 'register', { title: 'สมัครบัญชีผู้เรียน', form: {}, error: null, cooperatives: await accounts.listCooperatives() });
+  const returnTo = memberReturnTo(req.query.returnTo);
+  render(res, 'register', { title: 'สมัครบัญชีผู้เรียน', form: {}, error: null, returnTo, cooperatives: await accounts.listCooperatives() });
 });
 
 router.post('/register', async (req, res) => {
   if (req.session.learningLearner) return res.redirect(303, '/learning');
+  const returnTo = memberReturnTo(req.body?.returnTo);
   try {
     limitAttempts(`registration:ip:${req.ip}`, 30);
     await accounts.register(req.body || {});
-    res.redirect(303, `${loginUrl}?registered=1`);
+    res.redirect(303, `${loginUrl}?registered=1&returnTo=${encodeURIComponent(returnTo)}`);
   } catch (error) {
     if (!(error instanceof learning.LearningError)) throw error;
     const form = {};
@@ -146,7 +167,7 @@ router.post('/register', async (req, res) => {
     }
     res.status(error.status);
     render(res, 'register', {
-      title: 'สมัครบัญชีผู้เรียน', form,
+      title: 'สมัครบัญชีผู้เรียน', form, returnTo,
       error: error.message, cooperatives: await accounts.listCooperatives()
     });
   }
@@ -161,26 +182,41 @@ router.post('/logout', (req, res) => {
 
 router.use('/admin', require('./learningAdmin')(render));
 
+async function loadCourse(req, id) {
+  const account = req.session.learningLearner;
+  if (id === legacyCourse.id) {
+    const legacyAccount = req.session.user;
+    const progress = legacyAccount?.id && await learning.getProgress(legacyAccount, legacyCourse);
+    return progress?.enrollment ? { course: legacyCourse, account: legacyAccount, progress } : null;
+  }
+  if (!learning.isUuid(id)) return null;
+  const [course] = await courses.listPublished(account?.id ?? null, id);
+  return course ? { course, account } : null;
+}
+
+router.get('/:overviewId', async (req, res) => {
+  const loaded = await loadCourse(req, req.params.overviewId);
+  if (!loaded) throw new learning.LearningError(404, 'ไม่พบรายวิชาที่คุณเลือก');
+  const { course, account } = loaded;
+  const progress = loaded.progress ?? await learning.getProgress(account, course);
+  if (progress.enrollment) return render(res, 'course', { title: course.title, course, progress });
+  const returnQuery = `?returnTo=${encodeURIComponent(courseUrl(course))}`;
+  render(res, 'course-overview', { title: course.title, course, progress, returnQuery });
+});
+
 router.param('courseId', async (req, res, next, id) => {
   const learner = req.session.learningLearner;
-  if (id === legacyCourse.id && req.session.user?.id) {
-    const existing = await learning.getProgress(req.session.user, legacyCourse);
-    if (existing.enrollment) {
-      res.locals.course = legacyCourse;
-      res.locals.account = req.session.user;
+  if (learner || (id === legacyCourse.id && req.session.user?.id)) {
+    const loaded = await loadCourse(req, id);
+    if (loaded) {
+      res.locals.course = loaded.course;
+      res.locals.account = loaded.account;
       return next();
     }
+    if (learner) throw new learning.LearningError(404, 'ไม่พบรายวิชาที่คุณเลือก');
   }
-  if (!learner) {
-    if (req.is('application/json')) return res.status(401).json({ message: 'กรุณาเข้าสู่ระบบอีกครั้ง' });
-    return res.redirect(`${loginUrl}?returnTo=${encodeURIComponent(req.originalUrl)}`);
-  }
-  if (!learning.isUuid(id)) throw new learning.LearningError(404, 'ไม่พบรายวิชาที่คุณเลือก');
-  const [course] = await courses.listPublished(learner.id, id);
-  if (!course) throw new learning.LearningError(404, 'ไม่พบรายวิชาที่คุณเลือก');
-  res.locals.course = course;
-  res.locals.account = learner;
-  next();
+  if (wantsJson(req)) return res.status(401).json({ message: 'กรุณาเข้าสู่ระบบอีกครั้ง' });
+  return res.redirect(`${loginUrl}?returnTo=${encodeURIComponent(req.originalUrl)}`);
 });
 
 router.param('lessonId', (req, res, next, id) => {
@@ -192,12 +228,6 @@ router.param('lessonId', (req, res, next, id) => {
 router.param('kind', (req, res, next, kind) => {
   if (kind !== 'pre' && kind !== 'post') throw new learning.LearningError(404, 'ไม่พบแบบทดสอบที่คุณเลือก');
   next();
-});
-
-router.get('/:courseId', async (req, res) => {
-  const { course } = res.locals;
-  const progress = await learning.getProgress(res.locals.account, course);
-  render(res, 'course', { title: course.title, progress });
 });
 
 router.post('/:courseId/enroll', async (req, res) => {

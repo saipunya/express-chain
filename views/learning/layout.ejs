@@ -29,7 +29,7 @@
             <button class="learning-text-button" type="submit">ออกจากระบบผู้เรียน</button>
           </form>
         <% } else if (view !== 'login' && view !== 'register') { %>
-          <a href="<%= loginUrl %>">เข้าสู่ระบบ</a>
+          <a href="<%= view === 'course-overview' ? loginUrl + returnQuery : loginUrl %>">เข้าสู่ระบบ</a>
         <% } %>
       </nav>
     </div>

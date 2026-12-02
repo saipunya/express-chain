@@ -16,8 +16,11 @@ router.post('/manage/:type/:id/edit', ...canManage, management.type, management.
 router.post('/manage/:type/:id/delete', ...canManage, management.type, management.remove);
 
 
+router.get('/', (req, res) => {
+  res.render('chamra/hidden', { title: 'รายการชำระบัญชี' });
+});
+
 // List
-router.get('/', chamraController.list);
 router.get('/show-all', chamraController.showAll);
 router.get('/show-all/export/pdf', chamraController.exportShowAllPdf);
 router.get('/show_all', chamraController.showAll);

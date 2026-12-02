@@ -8,7 +8,6 @@ const bigmeet = require('../models/bigmeetModel');
 const online = require('../models/onlineModel');
 const turnover = require('../models/turnoverModel');
 const strength = require('../models/strengthModel');
-const downloads = require('../models/downModel');
 const chamra = require('../models/chamraModel');
 const meetingRooms = require('../models/meetingRoomModel');
 const locations = require('../models/cooperativeLocationModel');
@@ -24,7 +23,7 @@ function stubSummaries(t) {
     [turnover, 'getCategorySummaryByFiscalYear', []], [strength, 'getGradeSummaryByInOutGroup', []],
     [meetingRooms, 'getTodayBangkok', { date: '2026-11-07', rows: [] }],
     [meetingRooms, 'getUpcoming', []],
-    [strength, 'getLatestYear', 2569], [downloads, 'getMainDownloads', []], [chamra, 'getAll', []]
+    [strength, 'getLatestYear', 2569], [chamra, 'getAll', []]
   ].forEach(([model, method, value]) => t.mock.method(model, method, async () => value));
   t.mock.method(console, 'error', () => {});
 }

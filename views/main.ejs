@@ -67,7 +67,6 @@
   const _cooperativeMapJson = JSON.stringify(_cooperativeMapLocations).replace(/</g, '\\u003c');
   const _onlineUsers = (typeof onlineUsers !== 'undefined' && Array.isArray(onlineUsers)) ? onlineUsers : [];
   const _onlineCount = Number((typeof onlineCount !== 'undefined' && onlineCount !== null) ? onlineCount : _onlineUsers.length);
-  const _mainDownloads = (typeof mainDownloads !== 'undefined' && Array.isArray(mainDownloads)) ? mainDownloads : [];
   const _currentUser = (typeof user !== 'undefined' && user) ? user : null;
   const _currentUserGroup = String((_currentUser && (_currentUser.group || _currentUser.m_group)) || '').trim().toLowerCase();
   const _currentUserClass = String((_currentUser && (_currentUser.mClass || _currentUser.m_class)) || '').trim().toLowerCase();
@@ -79,8 +78,7 @@
     { href: '/learning', icon: 'bi-book', label: 'ระบบเรียนรู้ออนไลน์' },
     { href: '/strength/assessments/public', icon: 'bi-clipboard-check', label: 'ประเมินความเข้มแข็ง' },
     { href: '/loan-limit', icon: 'bi-calculator', label: 'คำนวณวงเงินกู้ยืมหรือค้ำประกัน' },
-    { href: '/meetingroom', icon: 'bi-calendar2-check', label: 'จองห้องประชุม' },
-    { href: '#mainDownloads', icon: 'bi-file-earmark-arrow-down', label: 'ดาวน์โหลดเอกสาร' }
+    { href: '/meetingroom', icon: 'bi-calendar2-check', label: 'จองห้องประชุม' }
   ];
   const _institutionChartData = _institutionSummaryList.map((item) => ({
     key: item.key,
@@ -108,18 +106,6 @@
   };
   const _strengthGradeList = Array.isArray(_strengthGradeSummary.list) ? _strengthGradeSummary.list : [];
   const _strengthGradeTotals = _strengthGradeSummary.totals || { total: 0, grade1: 0, grade2: 0, grade3: 0 };
-  const _chamraSummary = (typeof chamraSummary !== 'undefined' && chamraSummary) ? chamraSummary : {
-    total: 0,
-    inProgress: 0,
-    withdrawn: 0,
-    noProcess: 0,
-    completionPercent: 0,
-    cooperativeCount: 0,
-    farmerGroupCount: 0,
-    latestUpdateThai: '',
-    steps: []
-  };
-  const _chamraSteps = Array.isArray(_chamraSummary.steps) ? _chamraSummary.steps : [];
 %>
 
 <div class="main-dashboard-shell">
@@ -380,6 +366,10 @@
       unavailable: Boolean(_unavailable.meetingRooms)
     }) %>
 
+    <% if (typeof chamraSummary !== 'undefined' && chamraSummary) {
+      const _chamraSummary = chamraSummary;
+      const _chamraSteps = Array.isArray(_chamraSummary.steps) ? _chamraSummary.steps : [];
+    %>
     <section class="main-institution-section" aria-labelledby="chamraSummaryTitle">
       <% if (_unavailable.chamra) { %><div class="alert alert-warning" role="status">ไม่สามารถโหลดข้อมูลส่วนนี้ได้ กรุณาลองใหม่ภายหลัง</div><% } else { %>
       <div class="main-section-title">
@@ -476,6 +466,8 @@
 
       <% } %>
     </section>
+
+    <% } %>
 
     <section class="main-institution-section" aria-labelledby="strengthGradeSummaryTitle">
       <% if (_unavailable.strength) { %><div class="alert alert-warning" role="status">ไม่สามารถโหลดข้อมูลส่วนนี้ได้ กรุณาลองใหม่ภายหลัง</div><% } else { %>
@@ -650,69 +642,6 @@
     </div>
   </div>
 </div>
-
-    <section class="main-institution-section" id="mainDownloads" aria-labelledby="mainDownloadTitle">
-      <div class="main-section-title">
-        <div>
-          <h2 id="mainDownloadTitle">ดาวน์โหลดเอกสาร</h2>
-          <% if (!_unavailable.downloads) { %>
-          <div class="text-muted small">
-            เอกสารและลิงก์สำหรับสหกรณ์/กลุ่มเกษตรกร และผู้ใช้งานทั่วไป
-          </div>
-          <% } %>
-        </div>
-        <% if (!_unavailable.downloads) { %>
-        <span class="badge text-bg-primary">
-          <%= Number(_mainDownloads.length || 0).toLocaleString('th-TH') %> รายการ
-        </span>
-        <% } %>
-      </div>
-      <% if (_unavailable.downloads) { %><div class="alert alert-warning" role="status">ไม่สามารถโหลดข้อมูลส่วนนี้ได้ กรุณาลองใหม่ภายหลัง</div><% } else { %>
-
-      <% if (_mainDownloads.length) { %>
-        <div class="main-download-list">
-          <% _mainDownloads.forEach(function(item) { %>
-            <% const itemUrl = item.downloadUrl || '#'; %>
-            <% const itemDisabled = !item.downloadUrl; %>
-            <a
-              class="main-download-item <%= itemDisabled ? 'pe-none opacity-75' : '' %>"
-              href="<%= itemUrl %>"
-              target="_blank"
-              rel="noopener"
-              aria-label="ดาวน์โหลด <%= item.down_subject || 'เอกสาร' %>"
-            >
-              <span class="main-download-icon">
-                <i class="bi <%= item.hasFile ? 'bi-file-earmark-arrow-down' : 'bi-link-45deg' %>"></i>
-              </span>
-              <div class="main-download-content">
-                <div class="main-download-subject"><%= item.down_subject || '-' %></div>
-                <div class="main-download-meta">
-                  <% if (item.down_group) { %>
-                    <span><i class="bi bi-folder2-open"></i><%= item.down_group %></span>
-                  <% } %>
-                  <% if (item.down_type) { %>
-                    <span><i class="bi bi-tag"></i><%= item.down_type %></span>
-                  <% } %>
-                  <% if (item.savedDateThai) { %>
-                    <span><i class="bi bi-calendar3"></i><%= item.savedDateThai %></span>
-                  <% } %>
-                </div>
-              </div>
-              <span class="main-download-action">
-                <span class="badge <%= item.down_for === 'all' ? 'text-bg-success' : 'text-bg-info' %>">
-                  <%= item.down_for === 'all' ? 'บุคคลทั่วไป' : 'สำหรับสถาบัน' %>
-                </span>
-                <i class="bi bi-box-arrow-up-right text-muted"></i>
-              </span>
-            </a>
-          <% }); %>
-        </div>
-      <% } else { %>
-        <div class="main-empty">ยังไม่มีรายการดาวน์โหลด</div>
-      <% } %>
-
-      <% } %>
-    </section>
 
  <section class="main-deadline-section main-wide-section" aria-labelledby="mainOnlineTitle">
       <% if (_unavailable.online) { %><div class="alert alert-warning" role="status">ไม่สามารถโหลดข้อมูลส่วนนี้ได้ กรุณาลองใหม่ภายหลัง</div><% } else { %>

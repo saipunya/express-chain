@@ -7,11 +7,8 @@ const bigmeetModel = require('../models/bigmeetModel');
 const onlineModel = require('../models/onlineModel');
 const turnoverModel = require('../models/turnoverModel');
 const strengthModel = require('../models/strengthModel');
-const downModel = require('../models/downModel');
-const chamraModel = require('../models/chamraModel');
 const meetingRoomModel = require('../models/meetingRoomModel');
 const cooperativeLocationModel = require('../models/cooperativeLocationModel');
-const { buildCurrentFiscalChamraSummary } = require('../services/chamraSummaryService');
 const { buildInstitutionDistrictSummary } = require('../services/institutionDistrictService');
 const { requireLogin, noCache } = require('../middlewares/authMiddleware');
 
@@ -173,27 +170,6 @@ function buildInstitutionSummary(rows = []) {
   });
 
   return summary;
-}
-
-function buildMainDownloads(rows = []) {
-  return (rows || []).map((row) => {
-    const hasFile = Boolean(row.down_file && row.down_file !== '-');
-    const hasLink = Boolean(row.down_link && row.down_link !== '-');
-    const savedMs = parseDateToUtcMs(row.down_savedate);
-    return {
-      down_id: row.down_id,
-      down_subject: row.down_subject || '-',
-      down_group: row.down_group || '',
-      down_type: row.down_type || '',
-      down_for: row.down_for || '',
-      down_file: row.down_file || '',
-      down_link: row.down_link || '',
-      hasFile,
-      hasLink,
-      downloadUrl: hasFile ? `/down/download/${row.down_id}` : hasLink ? row.down_link : '',
-      savedDateThai: savedMs !== null ? formatThaiDate(new Date(savedMs)) : ''
-    };
-  });
 }
 
 function formatTurnoverMonth(value) {
@@ -695,7 +671,7 @@ async function showMain(req, res) {
     });
 
   try {
-    const [deadlineData, institutionRows, onlineUsers, onlineCount, turnoverCategoryRows, bigmeetFiscalSummary, strengthGradeRows, mainDownloads, chamraRows, mapData, districtData, meetingRoomSummary] = await Promise.all([
+    const [deadlineData, institutionRows, onlineUsers, onlineCount, turnoverCategoryRows, bigmeetFiscalSummary, strengthGradeRows, mapData, districtData, meetingRoomSummary] = await Promise.all([
       load('deadlines', () => getMainDeadlineData(), {}),
       load('institutions', () => activeCoopModel.getActiveInstitutionSummaryRows(), []),
       load('online', () => onlineModel.getOnlineUsers(), []),
@@ -703,8 +679,6 @@ async function showMain(req, res) {
       load('turnover', () => turnoverModel.getCategorySummaryByFiscalYear(), []),
       load('meetings', () => bigmeetModel.getLatestFiscalYearCategorySummary(), { categories: [] }),
       load('strength', async () => { strengthYear = Number(await strengthModel.getLatestYear()) || 0; return strengthModel.getGradeSummaryByInOutGroup(strengthYear); }, []),
-      load('downloads', () => downModel.getMainDownloads(8), []),
-      load('chamra', () => chamraModel.getAll(), []),
       mapDataPromise,
       districtDataPromise,
       load('meetingRooms', async () => {
@@ -723,8 +697,6 @@ async function showMain(req, res) {
       turnoverCategorySummary: buildTurnoverCategorySummary(turnoverCategoryRows),
       bigmeetFiscalSummary,
       strengthGradeSummary: buildStrengthGradeSummary(strengthGradeRows, strengthYear),
-      mainDownloads: buildMainDownloads(mainDownloads),
-      chamraSummary: buildCurrentFiscalChamraSummary(chamraRows),
       ...mapData,
       ...districtData,
       onlineUsers,
@@ -748,8 +720,6 @@ async function showMain(req, res) {
       turnoverCategorySummary: buildTurnoverCategorySummary([]),
       bigmeetFiscalSummary: { fiscalYear: 0, fiscalYearThai: '', categories: [] },
       strengthGradeSummary: buildStrengthGradeSummary([], 2568),
-      mainDownloads: [],
-      chamraSummary: buildCurrentFiscalChamraSummary([]),
       ...await mapDataPromise,
       ...await districtDataPromise,
       onlineUsers: [],

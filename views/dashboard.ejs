@@ -91,7 +91,9 @@
 
               <!-- Quick Action Buttons (Role Based) -->
               <div class="d-flex flex-wrap gap-2">
-                <a href="/strength/assessments" class="btn btn-outline-success btn-action"><i class="bi bi-clipboard-check me-1"></i> กรอกข้อมูลประเมินความเข้มแข็ง</a>
+                <% if (_showPausedMenus) { %>
+                  <a href="/strength/assessments" class="btn btn-outline-success btn-action"><i class="bi bi-clipboard-check me-1"></i> กรอกข้อมูลประเมินความเข้มแข็ง</a>
+                <% } %>
                 <% if (user && ['admin', 'pbt'].includes(String(user.mClass || user.m_class || user.level || '').trim())) { %>
                   <a href="/cooperative-locations" class="btn btn-outline-primary btn-action"><i class="bi bi-geo-alt me-1"></i> จัดการพิกัดสหกรณ์</a>
                 <% } %>
@@ -100,8 +102,9 @@
                 <% } %>
                 <% if (user && user.mClass === 'admin') { %>
                   <a href="/member" class="btn btn-warning text-dark btn-action"><i class="bi bi-people me-1"></i> จัดการสมาชิก</a>
-                  <!-- add strength menu -->
-                  <a href="/strength" class="btn btn-outline-primary btn-action"><i class="bi bi-shield-lock me-1"></i> จัดการความเข้มแข็ง</a>
+                  <% if (_showPausedMenus) { %>
+                    <a href="/strength" class="btn btn-outline-primary btn-action"><i class="bi bi-shield-lock me-1"></i> จัดการความเข้มแข็ง</a>
+                  <% } %>
                   <!-- จัดการ suggestion menu -->
                   <a href="/suggestion" class="btn btn-outline-info btn-action"><i class="bi bi-lightbulb me-1"></i> คำแนะนำนายทะเบียนสหกรณ์</a>
                   <% if (_showPausedMenus) { %>
@@ -255,30 +258,30 @@
                 </div>
               </a>
             </div>
-            <div class="col-md-4">
-              <a href="/strength/list" class="menu-link">
-                <div class="menu-card">
-                  <div class="menu-icon"><i class="bi bi-shield-lock"></i></div>
-                  <div>
-                    <p class="menu-title">ความเข้มแข็ง</p>
-                    <p class="menu-desc">ดูตัวชี้วัดความเข้มแข็ง</p>
+            <% if (_showPausedMenus) { %>
+              <div class="col-md-4">
+                <a href="/strength/list" class="menu-link">
+                  <div class="menu-card">
+                    <div class="menu-icon"><i class="bi bi-shield-lock"></i></div>
+                    <div>
+                      <p class="menu-title">ความเข้มแข็ง</p>
+                      <p class="menu-desc">ดูตัวชี้วัดความเข้มแข็ง</p>
+                    </div>
                   </div>
-                </div>
-              </a>
-            </div>
-
-            <div class="col-md-4">
-              <a href="/newstrength" class="menu-link">
-                <div class="menu-card">
-                  <div class="menu-icon"><i class="bi bi-bar-chart-steps"></i></div>
-                  <div>
-                    <p class="menu-title">ผลจัดชั้นความเข้มแข็งสหกรณ์และกลุ่มเกษตรกร 2569</p>
-                    <p class="menu-desc">จัดการผลจัดชั้นล่าสุด</p>
+                </a>
+              </div>
+              <div class="col-md-4">
+                <a href="/newstrength" class="menu-link">
+                  <div class="menu-card">
+                    <div class="menu-icon"><i class="bi bi-bar-chart-steps"></i></div>
+                    <div>
+                      <p class="menu-title">ผลจัดชั้นความเข้มแข็งสหกรณ์และกลุ่มเกษตรกร 2569</p>
+                      <p class="menu-desc">จัดการผลจัดชั้นล่าสุด</p>
+                    </div>
                   </div>
-                </div>
-              </a>
-            </div>
-
+                </a>
+              </div>
+            <% } %>
 
             <div class="col-md-4">
               <a href="/finance" class="menu-link">
@@ -695,28 +698,30 @@
                   </div>
                 </a>
               </div>
-              <div class="col-md-4">
-                <a href="/strength" class="menu-link">
-                  <div class="menu-card">
-                    <div class="menu-icon"><i class="bi bi-shield-lock"></i></div>
-                    <div>
-                      <p class="menu-title">จัดการความเข้มแข็ง</p>
-                      <p class="menu-desc">ตัวชี้วัดและการประเมิน</p>
+              <% if (_showPausedMenus) { %>
+                <div class="col-md-4">
+                  <a href="/strength" class="menu-link">
+                    <div class="menu-card">
+                      <div class="menu-icon"><i class="bi bi-shield-lock"></i></div>
+                      <div>
+                        <p class="menu-title">จัดการความเข้มแข็ง</p>
+                        <p class="menu-desc">ตัวชี้วัดและการประเมิน</p>
+                      </div>
                     </div>
-                  </div>
-                </a>
-              </div>
-              <div class="col-md-4">
-                <a href="/newstrength" class="menu-link">
-                  <div class="menu-card">
-                    <div class="menu-icon"><i class="bi bi-bar-chart-steps"></i></div>
-                    <div>
-                      <p class="menu-title">ผลจัดชั้นความเข้มแข็งสหกรณ์และกลุ่มเกษตรกร 2569</p>
-                      <p class="menu-desc">จัดการผลจัดชั้นล่าสุด</p>
+                  </a>
+                </div>
+                <div class="col-md-4">
+                  <a href="/newstrength" class="menu-link">
+                    <div class="menu-card">
+                      <div class="menu-icon"><i class="bi bi-bar-chart-steps"></i></div>
+                      <div>
+                        <p class="menu-title">ผลจัดชั้นความเข้มแข็งสหกรณ์และกลุ่มเกษตรกร 2569</p>
+                        <p class="menu-desc">จัดการผลจัดชั้นล่าสุด</p>
+                      </div>
                     </div>
-                  </div>
-                </a>
-              </div>
+                  </a>
+                </div>
+              <% } %>
               <div class="col-md-4">
                 <a href="/cooperative-locations" class="menu-link">
                   <div class="menu-card">

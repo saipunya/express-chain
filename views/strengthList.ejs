@@ -16,7 +16,7 @@
       </div>
     </div>
 
-    <% if (user && !['coop', 'group'].includes(String(user.group || user.m_group || '').trim()) && !['c', 'g'].includes(String(user.mClass || user.m_class || '').trim())) { %>
+    <% if (typeof showPausedMenus !== 'undefined' && showPausedMenus && user && !['coop', 'group'].includes(String(user.group || user.m_group || '').trim()) && !['c', 'g'].includes(String(user.mClass || user.m_class || '').trim())) { %>
       <div class="mb-4"><a class="btn btn-success" href="/strength/assessments"><i class="bi bi-clipboard-check me-1"></i>ประเมินและวางแผนพัฒนา ปี 2569</a></div>
     <% } %>
 

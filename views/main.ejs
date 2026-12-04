@@ -74,9 +74,10 @@
   const _canManageCooperativeLocations = _currentUser && !_isInstitutionUser
     && [_currentUser.mClass, _currentUser.m_class, _currentUser.level].some((level) => ['admin', 'pbt'].includes(String(level || '').trim()));
   const _dashboardPath = _isInstitutionUser ? '/dashboard2' : '/dashboard';
+  const _showPausedMenus = typeof showPausedMenus !== 'undefined' && showPausedMenus;
   const _serviceLinks = [
     { href: '/learning', icon: 'bi-book', label: 'ระบบเรียนรู้ออนไลน์' },
-    { href: '/strength/assessments/public', icon: 'bi-clipboard-check', label: 'ประเมินความเข้มแข็ง' },
+    ...(_showPausedMenus ? [{ href: '/strength/assessments/public', icon: 'bi-clipboard-check', label: 'ประเมินความเข้มแข็ง' }] : []),
     { href: '/loan-limit', icon: 'bi-calculator', label: 'คำนวณวงเงินกู้ยืมหรือค้ำประกัน' },
     { href: '/meetingroom', icon: 'bi-calendar2-check', label: 'จองห้องประชุม' }
   ];
@@ -482,11 +483,13 @@
           <span class="badge text-bg-light border text-dark">
             รวม <%= Number(_strengthGradeTotals.total || 0).toLocaleString('th-TH') %> แห่ง
           </span>
-          <a href="/strength/assessments/public" class="main-strength-self-assess">
-            <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-            <span>ประเมินด้วยตนเอง · ไม่ต้องเข้าสู่ระบบ</span>
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-          </a>
+          <% if (_showPausedMenus) { %>
+            <a href="/strength/assessments/public" class="main-strength-self-assess">
+              <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+              <span>ประเมินด้วยตนเอง · ไม่ต้องเข้าสู่ระบบ</span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          <% } %>
         </div>
       </div>
 

@@ -36,7 +36,7 @@ app.use((req, res, next) => {
 // ตั้งค่า View Engine
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-app.locals.showPausedMenus = false; // แผนงานโครงการ จำนวนสมาชิก ผลประชุมใหญ่ และดาวน์โหลด
+app.locals.showPausedMenus = false; // แผนงานโครงการ จำนวนสมาชิก ผลประชุมใหญ่ ดาวน์โหลด และประเมินความเข้มแข็ง
 
 // CORS setup
 app.use(cors({

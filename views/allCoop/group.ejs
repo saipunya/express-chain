@@ -55,9 +55,10 @@
       </p>
     </div>
     <div class="d-flex gap-2">
-      <!-- add a link big meeting -->
-      <a href="/bigmeet" class="btn btn-outline-info btn-sm" aria-label="เพิ่มการประชุมใหญ่"><i class="bi bi-calendar-check me-1"></i> เพิ่มการประชุมใหญ่</a>
-      <a href="/addmem/add" class="btn btn-outline-info btn-sm" aria-label="เพิ่มจำนวนสมาชิก"><i class="bi bi-person-plus me-1"></i> เพิ่มจำนวนสมาชิก</a>
+      <% if (typeof showPausedMenus !== 'undefined' && showPausedMenus) { %>
+        <a href="/bigmeet" class="btn btn-outline-info btn-sm" aria-label="เพิ่มการประชุมใหญ่"><i class="bi bi-calendar-check me-1"></i> เพิ่มการประชุมใหญ่</a>
+        <a href="/addmem/add" class="btn btn-outline-info btn-sm" aria-label="เพิ่มจำนวนสมาชิก"><i class="bi bi-person-plus me-1"></i> เพิ่มจำนวนสมาชิก</a>
+      <% } %>
       <a href="<%= exportExcelLink %>" class="btn btn-success btn-sm" aria-label="ส่งออกข้อมูล Excel">
         <i class="bi bi-file-earmark-excel me-1"></i> ส่งออก Excel
       </a>

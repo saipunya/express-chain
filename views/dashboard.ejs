@@ -3,6 +3,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales-all.min.js"></script>
 <%
+  const _showPausedMenus = typeof showPausedMenus !== 'undefined' && showPausedMenus;
   const _stats = (typeof stats !== 'undefined' && stats) ? stats : {};
   const _coopTypeSummary = (typeof coopTypeSummary !== 'undefined' && coopTypeSummary) ? coopTypeSummary : {};
   const _coopGroupStats = (typeof coopGroupStats !== 'undefined' && Array.isArray(coopGroupStats)) ? coopGroupStats : [];
@@ -103,10 +104,10 @@
                   <a href="/strength" class="btn btn-outline-primary btn-action"><i class="bi bi-shield-lock me-1"></i> จัดการความเข้มแข็ง</a>
                   <!-- จัดการ suggestion menu -->
                   <a href="/suggestion" class="btn btn-outline-info btn-action"><i class="bi bi-lightbulb me-1"></i> คำแนะนำนายทะเบียนสหกรณ์</a>
-                  <!-- ผลประชุมใหญ่ -->
-                  <a href="/bigmeet" class="btn btn-outline-success btn-action"><i class="bi bi-calendar-check me-1"></i> ผลประชุมใหญ่</a>
-                  <!-- จำนวนสมาชิก -->
-                  <a href="/addmem/list" class="btn btn-outline-secondary btn-action"><i class="bi bi-person-plus me-1"></i> จำนวนสมาชิก</a>
+                  <% if (_showPausedMenus) { %>
+                    <a href="/bigmeet" class="btn btn-outline-success btn-action"><i class="bi bi-calendar-check me-1"></i> ผลประชุมใหญ่</a>
+                    <a href="/addmem/list" class="btn btn-outline-secondary btn-action"><i class="bi bi-person-plus me-1"></i> จำนวนสมาชิก</a>
+                  <% } %>
                 <% } %>
                 <a href="/gitgum/add" class="btn btn-outline-secondary btn-action"><i class="bi bi-plus-circle me-1"></i> เพิ่มกิจกรรมสำนักงาน</a>
               </div>
@@ -389,28 +390,30 @@
                 </div>
               </a>
             </div>
-            <div class="col-md-4">
-              <a href="/bigmeet" class="menu-link">
-                <div class="menu-card">
-                  <div class="menu-icon"><i class="bi bi-calendar-check"></i></div>
-                  <div>
-                    <p class="menu-title">ผลประชุมใหญ่</p>
-                    <p class="menu-desc">ดูรายการประชุมใหญ่</p>
+            <% if (_showPausedMenus) { %>
+              <div class="col-md-4">
+                <a href="/bigmeet" class="menu-link">
+                  <div class="menu-card">
+                    <div class="menu-icon"><i class="bi bi-calendar-check"></i></div>
+                    <div>
+                      <p class="menu-title">ผลประชุมใหญ่</p>
+                      <p class="menu-desc">ดูรายการประชุมใหญ่</p>
+                    </div>
                   </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-md-4">
-              <a href="/addmem/list" class="menu-link">
-                <div class="menu-card">
-                  <div class="menu-icon"><i class="bi bi-person-plus"></i></div>
-                  <div>
-                    <p class="menu-title">จำนวนสมาชิก</p>
-                    <p class="menu-desc">ข้อมูลสมาชิกสหกรณ์</p>
+                </a>
+              </div>
+              <div class="col-md-4">
+                <a href="/addmem/list" class="menu-link">
+                  <div class="menu-card">
+                    <div class="menu-icon"><i class="bi bi-person-plus"></i></div>
+                    <div>
+                      <p class="menu-title">จำนวนสมาชิก</p>
+                      <p class="menu-desc">ข้อมูลสมาชิกสหกรณ์</p>
+                    </div>
                   </div>
-                </div>
-              </a>
-            </div>
+                </a>
+              </div>
+            <% } %>
           </div>
           <div class="dashboard-toggle-wrap d-md-none mb-4">
             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill dashboard-toggle-btn" data-target-group="reports" data-expand-label="ดูเมนูเพิ่มเติม" data-collapse-label="ซ่อนเมนู">
@@ -420,17 +423,19 @@
 
           <div class="menu-section-title">โครงการและกิจกรรม</div>
           <div class="row g-2 mb-2 dashboard-menu-grid" data-dashboard-group="projects">
-            <div class="col-md-4">
-              <a href="/plan" class="menu-link">
-                <div class="menu-card">
-                  <div class="menu-icon"><i class="bi bi-diagram-3"></i></div>
-                  <div>
-                    <p class="menu-title">แผนงานโครงการ</p>
-                    <p class="menu-desc">ติดตามภาพรวมโครงการ</p>
+            <% if (_showPausedMenus) { %>
+              <div class="col-md-4">
+                <a href="/plan" class="menu-link">
+                  <div class="menu-card">
+                    <div class="menu-icon"><i class="bi bi-diagram-3"></i></div>
+                    <div>
+                      <p class="menu-title">แผนงานโครงการ</p>
+                      <p class="menu-desc">ติดตามภาพรวมโครงการ</p>
+                    </div>
                   </div>
-                </div>
-              </a>
-            </div>
+                </a>
+              </div>
+            <% } %>
             <div class="col-md-4">
               <a href="/project" class="menu-link">
                 <div class="menu-card">
@@ -475,17 +480,19 @@
                 </div>
               </a>
             </div>
-            <div class="col-md-4">
-              <a href="/down" class="menu-link">
-                <div class="menu-card">
-                  <div class="menu-icon"><i class="bi bi-download"></i></div>
-                  <div>
-                    <p class="menu-title">ดาวน์โหลด</p>
-                    <p class="menu-desc">เอกสารและไฟล์ต่างๆ</p>
+            <% if (_showPausedMenus) { %>
+              <div class="col-md-4">
+                <a href="/down" class="menu-link">
+                  <div class="menu-card">
+                    <div class="menu-icon"><i class="bi bi-download"></i></div>
+                    <div>
+                      <p class="menu-title">ดาวน์โหลด</p>
+                      <p class="menu-desc">เอกสารและไฟล์ต่างๆ</p>
+                    </div>
                   </div>
-                </div>
-              </a>
-            </div>
+                </a>
+              </div>
+            <% } %>
             <% if (user && user.mClass === 'kjs') { %>
               <div class="col-md-4">
                 <a href="/chamra/" class="menu-link">
@@ -765,7 +772,9 @@
             <div class="card border-0 shadow-sm h-100 dashboard-home-card">
               <div class="card-header bg-white border-0 d-flex align-items-center justify-content-between">
                 <h3 class="h6 fw-bold mb-0"><i class="bi bi-person-lines-fill me-1 text-success"></i>สมาชิก ปี <%= _latestYear %></h3>
-                <a href="/addmem/list" class="btn btn-sm btn-outline-success">ดูทั้งหมด</a>
+                <% if (_showPausedMenus) { %>
+                  <a href="/addmem/list" class="btn btn-sm btn-outline-success">ดูทั้งหมด</a>
+                <% } %>
               </div>
               <div class="card-body">
                 <div class="row g-2">
